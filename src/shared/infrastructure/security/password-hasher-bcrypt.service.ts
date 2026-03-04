@@ -1,0 +1,16 @@
+import { Injectable } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
+import { PasswordHasher } from '../../domain/services/password-hasher';
+
+@Injectable()
+export class PasswordHasherBcryptService implements PasswordHasher {
+  private readonly rounds = 10;
+
+  hash(value: string): Promise<string> {
+    return bcrypt.hash(value, this.rounds);
+  }
+
+  compare(value: string, hash: string): Promise<boolean> {
+    return bcrypt.compare(value, hash);
+  }
+}

@@ -1,0 +1,92 @@
+@baseUrl = http://localhost:3000
+@contentType = application/json
+@email = luiz.http@example.com
+@password = 123456
+
+### Healthcheck
+GET {{baseUrl}}/health
+
+### Register
+# @name register
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "name": "Luiz HTTP",
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Login
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+@token = {{login.response.body.data.accessToken}}
+
+### Create user (protected)
+# @name createUser
+POST {{baseUrl}}/users
+Content-Type: {{contentType}}
+Authorization: Bearer {{token}}
+
+{
+  "name": "Maria HTTP",
+  "email": "maria.http@example.com",
+  "password": "123456"
+}
+
+@userId = {{createUser.response.body.data.id}}
+
+### List users (protected)
+GET {{baseUrl}}/users
+Authorization: Bearer {{token}}
+
+### Get user by id (protected)
+GET {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{token}}
+
+### Update user (protected)
+PUT {{baseUrl}}/users/{{userId}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{token}}
+
+{
+  "name": "Maria HTTP Atualizada"
+}
+
+### Delete user (protected)
+DELETE {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{token}}
+
+### Validation error
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "name": "",
+  "email": "email-invalido",
+  "password": "123"
+}
+
+### Unauthorized error (missing token)
+GET {{baseUrl}}/users
+
+### Conflict error (same email as register)
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "name": "Luiz HTTP",
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Not found error (protected)
+GET {{baseUrl}}/users/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{token}}
